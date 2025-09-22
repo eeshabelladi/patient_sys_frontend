@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Patient Registry</title>
+    <meta name="description" content="Frontend for a small hospital patient registry" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+      <div class="container">
+        <span class="navbar-brand fw-semibold">Patient System</span>
+      </div>
+    </nav>
+
+    <main class="container py-4">
+      <header class="page-header">
+        <div class="title">Patients</div>
+        <div class="subtitle">Manage registrations and prescriptions</div>
+      </header>
+      <div class="row g-3 align-items-end mb-3">
+        <div class="col-12 col-md-6">
+          <label for="searchInput" class="form-label mb-1">Search by Registration No</label>
+          <input
+            type="text"
+            id="searchInput"
+            class="form-control"
+            placeholder="Type a registration number..."
+            autocomplete="off"
+          />
+        </div>
+        <div class="col-12 col-md-6 text-md-end">
+          <button
+            id="addPatientBtn"
+            class="btn btn-success"
+          >
+            Add New Patient
+          </button>
+        </div>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-body p-0">
+          <div class="table-responsive table-container">
+            <table class="table table-hover align-middle mb-0" id="patientsTable">
+              <thead class="table-light text-nowrap sticky-top">
+                <tr>
+                  <th scope="col">Reg. No</th>
+                  <th scope="col">First Name</th>
+                  <th scope="col">Last Name</th>
+                  <th scope="col">Age</th>
+                  <th scope="col">Gender</th>
+                  <th scope="col">Address</th>
+                  <th scope="col">First Visit</th>
+                </tr>
+              </thead>
+              <tbody id="patientsTbody">
+                <!-- Rendered by script.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="emptyState" class="text-center text-muted py-5 d-none">
+        <div class="fs-5">No patients found</div>
+        <div class="small">Try adjusting your search or add a new patient.</div>
+      </div>
+    </main>
+
+    <!-- Add/Edit Patient Modal -->
+    <div class="modal" id="patientModal" aria-labelledby="patientModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+          <form id="patientForm" novalidate>
+            <div class="modal-header">
+              <h5 class="modal-title" id="patientModalLabel">Add New Patient</h5>
+              <button type="button" class="btn-close" id="closePatientModal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <label class="form-label" for="regNo">Registration No</label>
+                  <input type="text" class="form-control" id="regNo" required />
+                  <div class="invalid-feedback">Registration number is required and must be unique.</div>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label" for="firstName">First Name</label>
+                  <input type="text" class="form-control" id="firstName" required />
+                  <div class="invalid-feedback">First name is required.</div>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label" for="lastName">Last Name</label>
+                  <input type="text" class="form-control" id="lastName" required />
+                  <div class="invalid-feedback">Last name is required.</div>
+                </div>
+
+                <div class="col-md-3">
+                  <label class="form-label" for="age">Age</label>
+                  <input type="number" class="form-control" id="age" min="0" max="120" required />
+                  <div class="invalid-feedback">Provide a valid age (0-120).</div>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label" for="gender">Gender</label>
+                  <select class="form-select" id="gender" required>
+                    <option value="" selected disabled>Choose...</option>
+                    <option value="Female">Female</option>
+                    <option value="Male">Male</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  <div class="invalid-feedback">Gender is required.</div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="address">Address</label>
+                  <input type="text" class="form-control" id="address" required />
+                  <div class="invalid-feedback">Address is required.</div>
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label" for="firstVisit">First Visit Date</label>
+                  <input type="date" class="form-control" id="firstVisit" required />
+                  <div class="invalid-feedback">First visit date is required.</div>
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary" id="cancelPatientModal">Cancel</button>
+              <button type="submit" class="btn btn-primary">Save Patient</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prescription Modal -->
+    <div class="modal" id="prescriptionModal" aria-labelledby="prescriptionModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="prescriptionModalLabel">Prescription</h5>
+            <button type="button" class="btn-close" id="closePrescriptionModal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="patient-summary" id="prescriptionPatientSummary">
+              <!-- filled dynamically -->
+            </div>
+            <div class="prescription-form">
+              <input type="date" id="rxDate" class="form-control" />
+              <input type="text" id="rxText" class="form-control" placeholder="Prescription details" />
+              <button id="addPrescriptionBtn" class="btn btn-primary" type="button">Add</button>
+            </div>
+            <div class="table-responsive table-container">
+              <table class="table" id="prescriptionTable">
+                <thead>
+                  <tr><th>Date</th><th>Prescription</th></tr>
+                </thead>
+                <tbody id="prescriptionTbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" id="cancelPrescriptionModal">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toasts -->
+    <div id="appToast" class="toast-custom" role="status" aria-live="polite" aria-atomic="true">
+      <div class="toast-body" id="toastBody">Saved</div>
+      <button type="button" class="toast-close" id="toastCloseBtn" aria-label="Close">×</button>
+    </div>
+
+    <script src="/script.js"></script>
+  </body>
+  </html>
+
+
